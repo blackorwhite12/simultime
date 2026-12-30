@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>同时 · 和崇拜的人做一样的事</title>
+<style>
+  :root {
+    --bg: #0b0e1a;
+    --card: rgba(255,255,255,.055);
+    --card-border: rgba(255,255,255,.09);
+    --text: #f2f4ff;
+    --dim: #8b91ad;
+    --violet: #7c5cff;
+    --cyan: #00e5ff;
+    --pink: #ff5c8a;
+    --ok: #35e0a1;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  #app {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .bg-glow {
+    position: fixed;
+    top: -180px; left: 50%;
+    width: 520px; height: 520px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle at 50% 50%, rgba(124,92,255,.28), transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-glow.bottom {
+    top: auto; bottom: -220px;
+    background: radial-gradient(circle at 50% 50%, rgba(0,229,255,.16), transparent 65%);
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 22px 8px;
+    z-index: 1;
+  }
+  .logo {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+  .logo span {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 5px;
+    color: var(--dim);
+    margin-top: 2px;
+  }
+  .sync-ring {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 7px 14px 7px 7px;
+  }
+  .ring {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: conic-gradient(var(--violet) 0deg, var(--cyan) 132deg, rgba(255,255,255,.08) 132deg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+  }
+  .ring b { background: rgba(0,0,0,.35); border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
+  .ring-label { font-size: 11px; color: var(--dim); }
+  .ring-label b { display: block; font-size: 16px; color: var(--text); }
+
+  main { flex: 1; z-index: 1; }
+  .screen { display: none; padding: 12px 22px 110px; animation: fadeIn .35s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h2 { font-size: 14px; color: var(--dim); font-weight: 600; letter-spacing: 1px; margin: 24px 0 12px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 18px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .card-label {
+    font-size: 13px;
+    color: var(--dim);
+    margin-bottom: 12px;
+  }
+  .blur-card {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    height: 170px;
+    background: linear-gradient(135deg, #241b4d, #12212f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .blur-card::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,.04);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .blur-line {
+    width: 54px; height: 54px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.13);
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+  .blur-line.sm { width: 38px; height: 38px; border-radius: 12px; animation-delay: .3s; }
+  .blur-line.lg { width: 68px; height: 68px; border-radius: 20px; animation-delay: .6s; }
+  @keyframes breathe { 0%,100% { opacity: .45; transform: scale(.94); } 50% { opacity: .9; transform: scale(1.04); } }
+  .blur-tag {
+    position: absolute;
+    top: 12px; left: 12px;
+    font-size: 11px;
+    color: rgba(255,255,255,.85);
+    background: rgba(0,0,0,.28);
+    padding: 5px 10px;
+    border-radius: 999px;
+    z-index: 2;
+  }
+  .blur-q {
+    position: absolute;
+    bottom: 14px;
+    width: 100%;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0,0,0,.6);
+    z-index: 2;
+  }
+  .revealed .blur-card { background: linear-gradient(135deg, #3a2b7a, #0e4057); }
+  .revealed .blur-card::after { display: none; }
+  .revealed .blur-line { display: none; }
+  .reveal-body {
+    display: none;
+    position: absolute; inset: 0;
+    z-index: 2;
+    padding: 18px;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .revealed .reveal-body { display: flex; }
+  .reveal-body .emoji { font-size: 40px; margin-bottom: 10px; }
+  .reveal-body .title { font-size: 20px; font-weight: 800; }
+  .reveal-body .sub { font-size: 12px; color: rgba(255,255,255,.75); margin-top: 6px; }
+  .hint { font-size: 11px; color: var(--dim); text-align: center; margin-top: 12px; line-height: 1.6; }
+
+  .btn {
+    appearance: none;
+    border: none;
+    border-radius: 16px;
+    padding: 15px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform .12s ease, opacity .2s ease;
+    width: 100%;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    box-shadow: 0 10px 28px rgba(124,92,255,.32);
+    margin-top: 14px;
+  }
+  .btn.ghost {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+  }
+  .btn.small { width: auto; padding: 10px 14px; font-size: 13px; border-radius: 12px; margin-top: 0; }
+  .btn:disabled { opacity: .5; pointer-events: none; }
+
+  .lock-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .lock-cell {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 16px 8px;
+    text-align: center;
+    transition: all .4s ease;
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .lock-cell .icon { font-size: 22px; }
+  .lock-cell .name { font-size: 11px; color: var(--dim); line-height: 1.4; }
+  .lock-cell.unlocked {
+    background: linear-gradient(160deg, rgba(124,92,255,.22), rgba(0,229,255,.14));
+    border-color: rgba(124,92,255,.45);
+  }
+  .lock-cell.unlocked .name { color: var(--text); }
+  .lock-cell.unlocked .icon { animation: pop .5s ease; }
+  @keyframes pop { 0% { transform: scale(.4); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+  .peek-sub { font-size: 11px; color: var(--dim); margin-top: -4px; margin-bottom: 12px; line-height: 1.6; }
+  .peek-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color .25s ease, background .25s ease;
+  }
+  .peek-card:active { transform: scale(.99); }
+  .peek-card.revealed {
+    background: linear-gradient(160deg, rgba(124,92,255,.14), rgba(0,229,255,.08));
+    border-color: rgba(124,92,255,.4);
+  }
+  .peek-head { display: flex; align-items: center; gap: 10px; }
+  .peek-emoji { font-size: 20px; }
+  .peek-title { font-size: 14px; font-weight: 800; }
+  .peek-tag {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: rgba(0,229,255,.1);
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .peek-card.revealed .peek-tag { color: var(--ok); background: rgba(53,224,161,.12); }
+  .peek-q { font-size: 13px; color: var(--dim); margin-top: 10px; line-height: 1.7; }
+  .peek-a {
+    display: none;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255,255,255,.12);
+    color: var(--text);
+  }
+  .peek-card.revealed .peek-a { display: block; animation: fadeIn .4s ease; }
+
+  .event-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 16px;
+  }
+  .event-icon {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,92,138,.35), rgba(124,92,255,.35));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .event-title { font-size: 16px; font-weight: 800; }
+  .event-desc { font-size: 12px; color: var(--dim); margin-top: 4px; line-height: 1.5; }
+  .countdown {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+
+  /* join / running / report */
+  .center-stage {
+    min-height: 62vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .big-emoji { font-size: 64px; animation: floaty 2.6s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .big-title { font-size: 24px; font-weight: 800; margin-top: 18px; letter-spacing: 1px; }
+  .big-sub { font-size: 13px; color: var(--dim); margin-top: 10px; line-height: 1.7; }
+  .count-big {
+    font-size: 120px;
+    font-weight: 900;
+    line-height: 1;
+    margin-top: 28px;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .timer {
+    font-size: 64px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
+    margin-top: 26px;
+  }
+  .partner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--dim);
+    margin-top: 18px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+  .report-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .report-col {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+  }
+  .report-col .who { font-size: 12px; color: var(--dim); }
+  .report-col .val { font-size: 22px; font-weight: 800; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .report-col.me { border-color: rgba(124,92,255,.5); }
+  .report-col.hero { border-color: rgba(0,229,255,.5); }
+  .unlock-banner {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(0,229,255,.14));
+    border: 1px dashed rgba(124,92,255,.5);
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .share-card {
+    margin-top: 18px;
+    border-radius: 22px;
+    padding: 22px 18px;
+    text-align: center;
+    background: linear-gradient(150deg, #241b4d, #0e4057);
+    border: 1px solid rgba(255,255,255,.12);
+    position: relative;
+    overflow: hidden;
+  }
+  .share-card::before {
+    content: "同时";
+    position: absolute;
+    right: -12px; bottom: -18px;
+    font-size: 72px;
+    font-weight: 900;
+    color: rgba(255,255,255,.06);
+    letter-spacing: 2px;
+  }
+  .share-card .s-title { font-size: 15px; font-weight: 800; }
+  .share-card .s-sub { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 8px; line-height: 1.7; }
+  .share-card .s-badge {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+  }
+
+  /* history */
+  .hist-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .hist-item .icon { font-size: 26px; width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; }
+  .hist-item .t { font-size: 14px; font-weight: 700; }
+  .hist-item .d { font-size: 11px; color: var(--dim); margin-top: 4px; }
+  .hist-item .tag {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: rgba(0,229,255,.12);
+    padding: 5px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .empty { text-align: center; color: var(--dim); font-size: 13px; padding: 60px 0; line-height: 1.8; }
+
+  nav.tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    gap: 8px;
+    padding: 12px 22px calc(14px + env(safe-area-inset-bottom));
+    background: rgba(11,14,26,.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255,255,255,.06);
+    z-index: 5;
+  }
+  .tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--dim);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tab.active { color: #fff; background: rgba(124,92,255,.18); }
+  .toast {
+    position: fixed;
+    bottom: 96px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(30,34,55,.96);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s ease;
+    z-index: 9;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="bg-glow bottom"></div>
+<div id="app">
+  <header>
+    <div class="logo">同时<span>SIMUL TIME</span></div>
+    <div class="sync-ring">
+      <div class="ring"><b id="sync-val">18</b></div>
+      <div class="ring-label">同频指数<b>Lv.2</b></div>
+    </div>
+  </header>
+
+  <main id="screen-home" class="screen active">
+    <section class="card" id="peek-card">
+      <div class="card-label">🔮 他现在在做什么？</div>
+      <div class="blur-card">
+        <span class="blur-tag">进行中 · 已开始 12 分钟</span>
+        <div class="blur-line"></div>
+        <div class="blur-line sm"></div>
+        <div class="blur-line lg"></div>
+        <div class="blur-q">?????</div>
+        <div class="reveal-body">
+          <div class="emoji">🏃</div>
+          <div class="title">他在夜跑</div>
+          <div class="sub">配速 5'20'' · 已跑 3.1 km · 还要 18 分钟</div>
+        </div>
+      </div>
+      <button id="btn-peek" class="btn primary">加入同时 · 揭晓内容</button>
+      <p class="hint">完成一次同时任务后，卡片的遮挡会揭开<br>剩下的，都锁在下面的格子里</p>
+    </section>
+
+    <section>
+      <h2>他的秘密格子</h2>
+      <div class="lock-grid">
+        <div class="lock-cell" id="lock-0"><div class="icon">🔒</div><div class="name">今天在读的书</div></div>
+        <div class="lock-cell" id="lock-1"><div class="icon">🔒</div><div class="name">最近循环的歌</div></div>
+        <div class="lock-cell" id="lock-2"><div class="icon">🔒</div><div class="name">他的晚间作息</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>🕰️ 历史窥探 · 清朝帝王驭臣术</h2>
+      <p class="peek-sub">点开一张卡片，看看皇帝们怎么用"奸臣" · 简化戏说版</p>
+      <div id="peek-list"></div>
+    </section>
+
+    <section>
+      <h2>今天的同时时刻</h2>
+      <div class="event-card">
+        <div class="event-icon">🏃</div>
+        <div>
+          <div class="event-title">夜跑 · 21:00</div>
+          <div class="event-desc">他每周二、四夜跑，已连续 47 周</div>
+        </div>
+        <div class="countdown" id="countdown">--:--:--</div>
+      </div>
+      <button id="btn-join" class="btn primary">现在加入 · 一起跑</button>
+    </section>
+  </main>
+
+  <main id="screen-join" class="screen">
+    <div class="center-stage">
+      <div class="big-emoji">🏃</div>
+      <div class="big-title">他正在夜跑</div>
+      <div class="big-sub">你将和他同时开始这一程<br>倒计时结束后，一起出发</div>
+      <div class="count-big" id="join-count">3</div>
+      <p class="hint" style="margin-top:24px">演示加速版 · 3 秒后开始</p>
+    </div>
+  </main>
+
+  <main id="screen-running" class="screen">
+    <div class="center-stage">
+      <div class="big-emoji">🏃</div>
+      <div class="big-title">正在同时夜跑</div>
+      <div class="timer" id="run-timer">00:00:00</div>
+      <div class="partner-chip"><span class="dot"></span>他也在进行中 · 已跑 <span id="hero-time">00:03:12</span></div>
+      <div class="big-sub" style="margin-top:26px">现在你们正做着同一件事</div>
+    </div>
+    <button id="btn-finish" class="btn primary">完成这一程</button>
+  </main>
+
+  <main id="screen-report" class="screen">
+    <div class="center-stage" style="min-height:auto; padding-top:28px">
+      <div class="big-emoji">⚡</div>
+      <div class="big-title">同频报告</div>
+      <div class="big-sub">你们同时完成了一次夜跑</div>
+    </div>
+    <div class="report-row">
+      <div class="report-col hero">
+        <div class="who">他</div>
+        <div class="val">00:32:18</div>
+        <div class="who" style="margin-top:8px">5'20'' / km</div>
+      </div>
+      <div class="report-col me">
+        <div class="who">你</div>
+        <div class="val" id="my-time">00:00:00</div>
+        <div class="who" style="margin-top:8px">6'10'' / km</div>
+      </div>
+    </div>
+    <div class="unlock-banner" id="unlock-banner"></div>
+    <div class="share-card">
+      <div class="s-title">我和他在同一时刻跑了步</div>
+      <div class="s-sub">8月18日 21:00 · 同时出发 · 3.2 km<br>「崇拜不是仰望，是和他一起出发」</div>
+      <div class="s-badge">同频指数 +12</div>
+    </div>
+    <div class="report-row" style="margin-top:18px">
+      <button class="btn ghost" style="flex:1" id="btn-home">回到此刻</button>
+      <button class="btn primary" style="flex:1" id="btn-history">查看同频记录</button>
+    </div>
+  </main>
+
+  <main id="screen-history" class="screen">
+    <h2 style="margin-top:18px">我的同频记录</h2>
+    <div id="history-list"></div>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-target="home">此刻</button>
+    <button class="tab" data-target="history">同频记录</button>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const LOCK_NAMES = [
+    ["📖", "今天在读的书", "《纳瓦尔宝典》· 第 4 章"],
+    ["🎧", "最近循环的歌", "《Dream》· 单曲循环 12 次"],
+    ["🌙", "他的晚间作息", "23:00 睡 · 06:10 起 · 冥想 10 分钟"]
+  ];
+
+  const state = {
+    unlocked: parseInt(localStorage.getItem("simultime_unlocked") || "0", 10),
+    history: JSON.parse(localStorage.getItem("simultime_history") || "[]")
+  };
+  const peeked = JSON.parse(localStorage.getItem("simultime_peeked") || "[]");
+  const PEEK_DATA = [
+    {
+      id: "kangxi", emoji: "👑", title: "康熙 · 以奸制奸",
+      q: "明珠和索额图斗了一辈子，康熙为什么一直不处置他们？",
+      a: "两党互咬就是最好的监工。康熙让他们互相参劾、互相制衡，自己稳坐裁判席；等罪证递齐，再逐个清算，从头到尾不用自己动手。"
+    },
+    {
+      id: "yongzheng", emoji: "⚡", title: "雍正 · 用完即弃",
+      q: "年羹尧、隆科多是拥立雍正的大功臣，为什么下场那么惨？",
+      a: "功高震主时，功劳就成了罪证。雍正坐稳皇位后，先让人参劾二人骄纵结党，再顺应民意的名义从轻发落——实际一个赐死、一个圈禁。用奸臣的力，不背奸臣的锅。"
+    },
+    {
+      id: "qianlong", emoji: "💰", title: "乾隆 · 养奸为库",
+      q: "乾隆真的不知道和珅贪吗？",
+      a: "知道，而且故意留着。和珅会办事、会弄钱，是皇帝的钱袋子和挡箭牌；更绝的是乾隆自己不动手，留给儿子杀。嘉庆一登基就赐死和珅、抄没家产——和珅跌倒，嘉庆吃饱，骂名全让儿子和和珅一起背。"
+    },
+    {
+      id: "jiaqing", emoji: "⚖️", title: "嘉庆 · 只办首恶",
+      q: "嘉庆杀了和珅，为什么不把和珅的党羽一网打尽？",
+      a: "一杀一放，稳住人心。满朝上下都和和珅有牵连，深挖等于把整个朝廷变成敌人；只办首恶、不追党羽，既立了威，又让其余人感恩戴德继续办事。"
+    },
+    {
+      id: "daoguang", emoji: "🛡️", title: "道光 · 用佞背锅",
+      q: "鸦片战争输了，为什么道光自己不担责？",
+      a: "脏活都让穆彰阿干。穆彰阿当权二十年，主和、签条约、挨骂全包了；等风波过去，咸丰一继位就罢免他，朝野一片叫好——皇帝永远是清白的，账都记在奸臣身上。"
+    },
+    {
+      id: "xianfeng", emoji: "🪦", title: "咸丰 · 死前制衡",
+      q: "咸丰托孤，为什么肃顺最后还是人头落地？",
+      a: "他想让八大臣和两宫太后互相牵制，谁也别想独大。结果两宫联合恭亲王发动政变，肃顺被杀。生前设计得再精妙，死后也拦不住权力翻盘——制衡一旦失衡，托孤就是催命符。"
+    },
+    {
+      id: "cixi", emoji: "🎭", title: "慈禧（实际掌权者）· 借刀养盾",
+      q: "甲午战败、签条约，为什么总是李鸿章背锅？",
+      a: "用汉臣办事、用满臣监军，功劳归朝廷，骂名归大臣。李鸿章办洋务、打甲午、签条约，全替朝廷扛了雷；她只需在关键时刻出面收拾残局，就成了朝野离不开的人。"
+    }
+  ];
+
+  const screens = { home: $("screen-home"), join: $("screen-join"), running: $("screen-running"), report: $("screen-report"), history: $("screen-history") };
+
+  function showScreen(name) {
+    Object.values(screens).forEach(s => s.classList.remove("active"));
+    screens[name].classList.add("active");
+    window.scrollTo(0, 0);
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.target === name));
+  }
+
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function renderLocks() {
+    LOCK_NAMES.forEach((data, i) => {
+      const cell = $("lock-" + i);
+      if (i < state.unlocked) {
+        cell.classList.add("unlocked");
+        cell.innerHTML = '<div class="icon">' + data[0] + '</div><div class="name">' + data[1] + '</div>';
+      } else {
+        cell.classList.remove("unlocked");
+        cell.innerHTML = '<div class="icon">🔒</div><div class="name">' + data[1] + '</div>';
+      }
+    });
+    $("sync-val").textContent = 18 + state.history.length * 12;
+  }
+
+  function renderHistory() {
+    const list = $("history-list");
+    if (!state.history.length) {
+      list.innerHTML = '<div class="empty">还没有同频记录<br>和崇拜的人同时做一件事，从这里开始</div>';
+      return;
+    }
+    list.innerHTML = state.history.map(h =>
+      '<div class="hist-item"><div class="icon">' + h.icon + '</div><div>' +
+      '<div class="t">' + h.title + '</div><div class="d">' + h.date + " · 同时出发" + '</div></div>' +
+      '<div class="tag">' + h.duration + '</div></div>'
+    ).join("");
+  }
+
+  function renderPeek() {
+    $("peek-list").innerHTML = PEEK_DATA.map(d => {
+      const revealed = peeked.includes(d.id);
+      return '<div class="peek-card' + (revealed ? " revealed" : "") + '" data-id="' + d.id + '">' +
+        '<div class="peek-head"><span class="peek-emoji">' + d.emoji + '</span>' +
+        '<span class="peek-title">' + d.title + '</span>' +
+        '<span class="peek-tag">' + (revealed ? "已揭晓" : "🔒 窥探") + '</span></div>' +
+        '<div class="peek-q">' + d.q + '</div>' +
+        '<div class="peek-a">' + d.a + '</div></div>';
+    }).join("");
+  }
+
+  // 倒计时到今晚 21:00（过了就显示明天的）
+  function tickCountdown() {
+    const now = new Date();
+    const target = new Date(now);
+    target.setHours(21, 0, 0, 0);
+    if (now >= target) target.setDate(target.getDate() + 1);
+    const diff = target - now;
+    const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+    const m = String(Math.floor(diff % 3600000 / 60000)).padStart(2, "0");
+    const s = String(Math.floor(diff % 60000 / 1000)).padStart(2, "0");
+    $("countdown").textContent = h + ":" + m + ":" + s;
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  // 揭晓卡片
+  $("btn-peek").addEventListener("click", () => {
+    const card = $("peek-card");
+    card.classList.toggle("revealed");
+    $("btn-peek").textContent = card.classList.contains("revealed") ? "好，就现在 · 一起出发" : "加入同时 · 揭晓内容";
+  });
+
+  // 加入 → 倒计时 3-2-1
+  function startJoin() {
+    showScreen("join");
+    let n = 3;
+    $("join-count").textContent = n;
+    const timer = setInterval(() => {
+      n -= 1;
+      if (n > 0) {
+        $("join-count").textContent = n;
+      } else {
+        clearInterval(timer);
+        startRunning();
+      }
+    }, 1000);
+  }
+
+  // 同屏计时
+  let runSeconds = 0, heroSeconds = 192, runTimerId = null;
+  function fmt(sec) {
+    const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+    const m = String(Math.floor(sec % 3600 / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return h + ":" + m + ":" + s;
+  }
+  function startRunning() {
+    runSeconds = 0;
+    heroSeconds = 192;
+    $("run-timer").textContent = fmt(0);
+    $("hero-time").textContent = fmt(192);
+    showScreen("running");
+    runTimerId = setInterval(() => {
+      runSeconds += 1;
+      heroSeconds += 1;
+      $("run-timer").textContent = fmt(runSeconds);
+      $("hero-time").textContent = fmt(heroSeconds);
+    }, 1000);
+  }
+
+  function finishRun() {
+    clearInterval(runTimerId);
+    const myMin = Math.max(1, Math.round(runSeconds / 60));
+    const myFmt = fmt(runSeconds);
+    const heroFmt = fmt(heroSeconds);
+    $("my-time").textContent = myFmt;
+
+    // 解锁一个格子
+    const banner = $("unlock-banner");
+    if (state.unlocked < LOCK_NAMES.length) {
+      const data = LOCK_NAMES[state.unlocked];
+      state.unlocked += 1;
+      localStorage.setItem("simultime_unlocked", String(state.unlocked));
+      banner.innerHTML = "🔓 解锁了秘密格子：「" + data[1] + "」<br>" + data[2];
+      renderLocks();
+    } else {
+      banner.innerHTML = "所有秘密格子都已解锁<br>你们已经足够同频";
+    }
+
+    const now = new Date();
+    const dateStr = (now.getMonth() + 1) + "月" + now.getDate() + "日";
+    state.history.unshift({
+      icon: "🏃",
+      title: "同时夜跑",
+      date: dateStr,
+      duration: "你 " + myMin + " 分钟"
+    });
+    localStorage.setItem("simultime_history", JSON.stringify(state.history));
+    renderHistory();
+    showScreen("report");
+    window.scrollTo(0, 0);
+  }
+
+  $("btn-join").addEventListener("click", startJoin);
+  $("btn-finish").addEventListener("click", finishRun);
+  $("btn-home").addEventListener("click", () => {
+    showScreen("home");
+    const card = $("peek-card");
+    card.classList.remove("revealed");
+    $("btn-peek").textContent = "加入同时 · 揭晓内容";
+    toast("新的谜面已生成 · 他此刻在做什么？");
+  });
+  $("btn-history").addEventListener("click", () => showScreen("history"));
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => showScreen(tab.dataset.target));
+  });
+
+  $("peek-list").addEventListener("click", ev => {
+    const card = ev.target.closest(".peek-card");
+    if (!card) return;
+    const id = card.dataset.id;
+    if (!peeked.includes(id)) peeked.push(id);
+    localStorage.setItem("simultime_peeked", JSON.stringify(peeked));
+    renderPeek();
+  });
+
+  renderPeek();
+  renderLocks();
+  renderHistory();
+</script>
+</body>
+</html>
